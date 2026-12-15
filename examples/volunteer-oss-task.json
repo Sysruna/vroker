@@ -1,0 +1,23 @@
+{
+  "spec_version": "0.1.0-alpha",
+  "task_id": "docs-i18n-korean-review",
+  "title": "Pro-bono technical proofreading for open-source documentation",
+  "settlement": {
+    "mode": "volunteer",
+    "currency": "NONE",
+    "budget_cap": 0
+  },
+  "milestones": [
+    {
+      "id": "m1-review",
+      "title": "Submit verified Markdown diff",
+      "weight_pct": 100,
+      "verification_cmd": "python3 scripts/check_links.py"
+    }
+  ],
+  "optional_bindings": {
+    "rolemd_urn": null,
+    "vestmd_policy_id": null,
+    "allowed_api_ids": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "spec_version": "0.1.0-alpha",
+  "task_id": "local-gpu-batch-eval",
+  "title": "Run open benchmark evaluation on reciprocal barter credits",
+  "settlement": {
+    "mode": "credit",
+    "currency": "CREDIT",
+    "budget_cap": 500
+  },
+  "milestones": [
+    {
+      "id": "m1-eval",
+      "title": "Upload reproducible JSON metrics",
+      "weight_pct": 100,
+      "verification_cmd": "python3 scripts/verify_eval_hash.py"
+    }
+  ],
+  "optional_bindings": {
+    "rolemd_urn": null,
+    "vestmd_policy_id": null,
+    "allowed_api_ids": []
+  }
+}
