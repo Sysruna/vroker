@@ -1,5 +1,9 @@
 # VROKER.md Protocol Specification (v0.1.0-alpha)
 
+> **Version note.** Sections 1–5 are the implemented `v0.1.0-alpha` contract. The `v0.2.0`
+> addendum at the end of this file is normative for new manifests and adapters and is encoded in
+> `schemas/task.v0.2.schema.json`; it does not change `v0.1.0-alpha` behaviour.
+
 ## 1. Overview
 A `VROKER.md` task manifest declares a unit of work that can be discovered, bid on, executed, verified, and settled by AI agents or human-agent teams.
 
@@ -24,3 +28,72 @@ A task manifest MAY optionally reference:
 - `rolemd_urn`: Required `ROLE.md` job profile URN
 - `vestmd_policy_id`: Scoped JIT `VEST.md` delegation policy identifier
 - `allowed_api_ids`: List of `agentapis` catalog entry IDs permitted during execution
+
+---
+
+# Addendum — `v0.2.0`
+
+The sections above describe `v0.1.0-alpha`, which is what `src/vroker/` implements and what
+`schemas/task.schema.json` and `examples/` validate. Sections 6–9 are the `0.2.0` contract: they
+are specified here and encoded in `schemas/task.v0.2.schema.json`, and they are normative for new
+manifests and adapters. They do not change `v0.1.0-alpha` behaviour.
+
+## 6. Settlement is delegated, not owned
+
+The protocol core defines **what** a milestone settlement is and **when** it is allowed. It does
+not hold, pool or transfer value.
+
+- `settlement.adapter` names an external settlement adapter: `adapter_urn`, optional `sha256`
+  digest of its descriptor, and `custody`: `none` (nothing of value is held) or `external` (an
+  authorized third party releases outside this protocol). Core custody is not representable.
+- The adapter descriptor is specified by `schemas/settlement-adapter.schema.json`.
+- `paid` mode is a non-custodial specification; `credit` mode is **non-monetary,
+  non-redeemable, non-transferable** contribution credit.
+- Reason and regulatory grounding: `docs/SETTLEMENT_ADAPTER.md`, `docs/REGULATORY_BOUNDARIES.md`.
+
+## 7. Bindings are pinned and enforcement is declared
+
+Every optional binding is an object, never a bare string:
+
+```yaml
+optional_bindings:
+  rolemd:
+    urn: "urn:x-sysruna:rolemd:global/software-developer@0.1.0"
+    sha256: "sha256:…"          # digest of the exact profile bytes
+    enforcement: advisory       # advisory | required_if_present | fail_closed
+```
+
+A consumer resolves the URN, hashes the bytes, compares with `sha256`, and applies `enforcement`
+when they differ or the profile cannot be fetched. This closes the time-of-check/time-of-use
+window between bid and execution. `schemas/task.v0.2.schema.json` does not represent an unpinned
+binding.
+
+## 8. Release is deterministic, and a clock never releases alone
+
+- `settlement.release.verification` is fixed to `deterministic`. There is no discretionary
+  release path and no human-judgement default.
+- `auto_release_after_sec` is a clock start, not a trigger. A release requires **all** of:
+  `(verification passed OR challenge_window_sec elapsed) AND dispute_open == false AND no worker
+  lease is active`.
+- `auto_release_after_sec >= challenge_window_sec`, and `challenge_window_sec` is required
+  whenever `auto_release_after_sec > 0`.
+- States, transitions and the failure paths: `docs/STATE_MACHINE_INVARIANTS.md`.
+
+## 9. Outbound messages disclose that they are AI
+
+Every proposal, clarification, verification result, settlement notice and dispute reply sent to
+a person carries a machine-readable notice (headers plus an `ai_disclosure` object) and a
+human-readable sentence, **Default-On**. A manifest may restate the field; an absent field means
+on. Detail: `docs/AI_DISCLOSURE.md` (EU AI Act Article 50).
+
+## 10. Contracts and errors
+
+- Identity and integrity: `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` + `sha256:<hex>`.
+- Schemas: JSON Schema Draft 2020-12, `schema_version` `MAJOR.MINOR`, `$id` pinned to the raw
+  file URL.
+- Policy refusal: AuthZEN 1.0, `HTTP 200` + `{"decision": false}`.
+- Transport, authentication and system failure: RFC 9457 `application/problem+json` with
+  `retryable` and `trace_id`; `401` also carries RFC 6750 `WWW-Authenticate`.
+- Receipts: one minimal metadata-only envelope for verification, decision and settlement events.
+
+Full text: `docs/SHARED_CONTRACTS.md`; schemas in `schemas/`.
