@@ -3,6 +3,48 @@
 All notable changes to `vroker` are recorded here. The format follows Keep a Changelog, and the
 project tags `MAJOR.MINOR.PATCH`-shaped releases on `main`.
 
+## [v0.2.1] — 2026-12-15
+
+Contract hotfix on top of `v0.2.0`. **No runtime code changed**: `src/vroker/`, `tests/`,
+`examples/` and `schemas/task*.schema.json` are untouched, and CI gates 1–3 stay green.
+
+### Changed
+
+- **One path for the shared contracts.** The five lightweight contracts now live in
+  `schemas/contracts/` — `identifier.schema.json`, `schema-pin.schema.json`,
+  `authzen-decision.schema.json`, `problem.schema.json`, `receipt.schema.json` — byte-identical to
+  the published `0.2.1` standard, together with `schemas/contracts/contracts.lock.json`, which
+  pins each file by `sha256`, `bytes` and `$id`.
+- `docs/SHARED_CONTRACTS.md` rewritten for the `0.2.1` set (five contracts, the lock file, the
+  `rfc8785-jcs` payload digest).
+- `schemas/examples/` follows the new contracts: `identifier.json` and `receipt.json` replace
+  `artifact-ref.json` and `receipt-envelope.json`, a `schema-pin.json` instance was added, and the
+  `authzen-decision` / `problem` instances carry the new `context` and extension members. All
+  seven instances validate.
+- `README.md` ecosystem list now names `syncdok` and `fromfive` beside `rolemd`, `vestmd` and
+  `agentapis`, with a "what `v0.2.1` changes" section and the schema table split by path.
+- `SPEC.md`, `docs/STATE_MACHINE_INVARIANTS.md` (I7) and `docs/SETTLEMENT_ADAPTER.md` point at
+  `schemas/contracts/receipt.schema.json` and describe `receipt_type` / `outcome` as `0.2.1`
+  defines them, including `partial` and `unknown`.
+
+### Removed
+
+- `schemas/artifact-ref.schema.json`, `schemas/authzen-decision.schema.json`,
+  `schemas/problem.schema.json`, `schemas/receipt-envelope.schema.json` — duplicate copies of
+  contracts that now live only in `schemas/contracts/`. `artifact-ref` is `identifier`,
+  `receipt-envelope` is `receipt`.
+
+### Compatibility
+
+- `schemas/task.schema.json`, `schemas/task.v0.2.schema.json`,
+  `schemas/settlement-adapter.schema.json` and `examples/*.json` are unchanged; `v0.1.0-alpha`
+  behaviour and the validator are unchanged.
+- `problem.schema.json` loosened to RFC 9457 §3.2 (`additionalProperties: true`); a `0.2.0`
+  problem document still validates.
+- A `0.2.0` receipt does not validate against `0.2.1` (the envelope gained `receipt_version`,
+  `receipt_type`, `issued_at`, `actor_urn`, `payload_digest` and the new `outcome` values); the
+  file was renamed rather than silently redefined, and `v0.2.0` remains readable in its tag.
+
 ## [v0.2.0] — 2026-12-15
 
 Specification, schema and governance release. **No runtime code changed**: `src/vroker/` and
@@ -19,6 +61,8 @@ Specification, schema and governance release. **No runtime code changed**: `src/
 - `schemas/artifact-ref.schema.json`, `schemas/authzen-decision.schema.json`,
   `schemas/problem.schema.json`, `schemas/receipt-envelope.schema.json` — the four shared
   lightweight contracts, each with a validated instance in `schemas/examples/`.
+  *(Since `v0.2.1` these live in `schemas/contracts/`, as `identifier`, `authzen-decision`,
+  `problem` and `receipt`, with the rest of the set.)*
 - `docs/P0_AUDIT_SPEC_v0.2.md` — the audit findings and exactly what changed for each.
 - `docs/SETTLEMENT_ADAPTER.md` — the adapter interface, what the core sends, what it never sends.
 - `docs/REGULATORY_BOUNDARIES.md` — non-custodial and non-monetary by construction, with the

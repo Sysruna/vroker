@@ -96,4 +96,4 @@ on. Detail: `docs/AI_DISCLOSURE.md` (EU AI Act Article 50).
   `retryable` and `trace_id`; `401` also carries RFC 6750 `WWW-Authenticate`.
 - Receipts: one minimal metadata-only envelope for verification, decision and settlement events.
 
-Full text: `docs/SHARED_CONTRACTS.md`; schemas in `schemas/`.
+Full text: `docs/SHARED_CONTRACTS.md`; the five shared contracts in `schemas/contracts/` (pinned by `schemas/contracts/contracts.lock.json`), the `VROKER.md` manifest schemas in `schemas/`.

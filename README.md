@@ -8,8 +8,10 @@ commission, bid on, verify, and settle work transparently across any model or ru
 
 **Status.** `v0.1.0-alpha` is implemented: validator, escrow state machine, CLI, tests.
 `v0.2.0` is a specification release — settlement delegated to an external adapter, pinned
-bindings, deterministic release with a challenge window, and an outbound AI notice. The runtime
-that implements `v0.2.0` is the next development round; nothing in `src/` changed for it.
+bindings, deterministic release with a challenge window, and an outbound AI notice.
+`v0.2.1` is a contract hotfix on top of it: the five shared lightweight contracts in one path
+with a lock file, and the receipt envelope completed. The runtime that implements `v0.2.x` is the
+next development round; nothing in `src/` changed for either release.
 
 ## Why `VROKER.md`?
 
@@ -25,8 +27,12 @@ credential sharing. `vroker` standardizes four primitives:
    evidence, and a clock can never release on its own while a dispute is open.
 3. **Standalone and composable.** Zero external dependencies, with optional bindings to
    [`rolemd`](https://github.com/wgd85/rolemd) (job scope), [`vestmd`](https://github.com/wgd85/vestmd)
-   (just-in-time least-privilege delegation) and [`agentapis`](https://github.com/wgd85/agentapis)
-   (allowed external APIs) — each pinned by URN and SHA-256 digest.
+   (just-in-time least-privilege delegation), [`agentapis`](https://github.com/wgd85/agentapis)
+   (allowed external APIs), [`syncdok`](https://github.com/wgd85/syncdok) (the agent room a
+   worker reports into, and the `sync`/`settlement` receipts it can carry) and
+   [`fromfive`](https://github.com/wgd85/fromfive) (a five-minute, zero-token watcher that reads
+   the same `pulse` schema) — each pinned by URN and SHA-256 digest.
+   Shared contract bytes: [`schemas/contracts/contracts.lock.json`](schemas/contracts/contracts.lock.json).
 4. **CLI and MCP ready.** A lightweight reference CLI (`vroker validate`, `vroker inspect`,
    `vroker status`) designed for one-command worker onboarding.
 
@@ -47,15 +53,30 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 | `optional_bindings` = `urn` + `sha256` + `enforcement` | a pinned profile cannot change between bid and settlement | [SPEC.md §7](SPEC.md) |
 | Deterministic release, `auto_release_after_sec` × `challenge_window_sec` | a timer alone can never release value, and a dispute freezes it | [docs/STATE_MACHINE_INVARIANTS.md](docs/STATE_MACHINE_INVARIANTS.md) |
 | Outbound AI notice, Default-On | a person on the other side knows a machine wrote it, and for whom | [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) |
-| Four shared lightweight contracts | interoperate without an SDK, and keep policy refusal distinct from failure | [docs/SHARED_CONTRACTS.md](docs/SHARED_CONTRACTS.md) |
+| Shared lightweight contracts (four in `v0.2.0`, five in `v0.2.1`) | interoperate without an SDK, and keep policy refusal distinct from failure | [docs/SHARED_CONTRACTS.md](docs/SHARED_CONTRACTS.md) |
 
 The audit that drove these is written up finding by finding in
 [docs/P0_AUDIT_SPEC_v0.2.md](docs/P0_AUDIT_SPEC_v0.2.md).
 
+### What `v0.2.1` changes
+
+Contract-only hotfix — no runtime code, no `examples/` manifest:
+
+- the five shared contracts live in [`schemas/contracts/`](schemas/contracts) as one
+  byte-identical set, pinned by
+  [`contracts.lock.json`](schemas/contracts/contracts.lock.json) (`sha256`, `bytes`, `$id` per
+  file), and the duplicate copies at the `schemas/` root are gone;
+- `receipt-envelope` became `receipt` (`receipt_type`, `issued_at`, `actor_urn`, `outcome`,
+  `payload_digest`), `artifact-ref` became `identifier` (`urn` + `digest`), and `problem` now
+  allows the RFC 9457 §3.2 extension members;
+- the five shared contracts are what `syncdok` and `fromfive` pin as well, so a `vroker` receipt
+  can land in the same ledger as a `syncdok` one without a translator.
+
 ## Repository layout
 
 - [`SPEC.md`](SPEC.md) — the `VROKER.md` protocol text (`v0.1.0-alpha` plus the `v0.2.0` addendum)
-- [`schemas/`](schemas) — JSON Schemas, see the table below
+- [`schemas/`](schemas) — JSON Schemas: the five shared contracts under `schemas/contracts/`, plus
+  the `VROKER.md` manifest schemas — see the table below
 - [`schemas/examples/`](schemas/examples) — one validated instance per schema
 - [`examples/`](examples) — reference manifests for `paid`, `volunteer` and `credit`
 - [`src/vroker/`](src/vroker) — zero-dependency validator, milestone state machine, CLI
@@ -65,17 +86,21 @@ The audit that drove these is written up finding by finding in
 
 ## Schemas
 
-JSON Schema Draft 2020-12, `$id` pinned to the raw file URL, `schema_version` on every instance.
+JSON Schema Draft 2020-12, `schema_version` on every instance. The five shared lightweight
+contracts live in [`schemas/contracts/`](schemas/contracts) at the `0.2.1` revision, byte-identical
+to the published standard and pinned together by
+[`contracts.lock.json`](schemas/contracts/contracts.lock.json) (`sha256` + `bytes` + `$id`).
 
 | Schema | Contract | Since |
 | --- | --- | --- |
+| [`contracts/identifier.schema.json`](schemas/contracts/identifier.schema.json) | URN + SHA-256 identifier | `0.2.1` |
+| [`contracts/schema-pin.schema.json`](schemas/contracts/schema-pin.schema.json) | schema pinning metadata (`rfc8785-jcs`) | `0.2.1` |
+| [`contracts/authzen-decision.schema.json`](schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision | `0.2.1` |
+| [`contracts/problem.schema.json`](schemas/contracts/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` | `0.2.1` |
+| [`contracts/receipt.schema.json`](schemas/contracts/receipt.schema.json) | unified receipt envelope | `0.2.1` |
 | [`task.schema.json`](schemas/task.schema.json) | `VROKER.md` manifest, implemented by the validator | `0.1.0-alpha` |
 | [`task.v0.2.schema.json`](schemas/task.v0.2.schema.json) | manifest with a settlement adapter, pinned bindings, deterministic release | `0.2.0` |
 | [`settlement-adapter.schema.json`](schemas/settlement-adapter.schema.json) | external settlement adapter descriptor | `0.2.0` |
-| [`artifact-ref.schema.json`](schemas/artifact-ref.schema.json) | URN + SHA-256 reference | `0.2.0` |
-| [`authzen-decision.schema.json`](schemas/authzen-decision.schema.json) | AuthZEN 1.0 policy decision | `0.2.0` |
-| [`problem.schema.json`](schemas/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` | `0.2.0` |
-| [`receipt-envelope.schema.json`](schemas/receipt-envelope.schema.json) | shared receipt envelope | `0.2.0` |
 
 ## Governance
 

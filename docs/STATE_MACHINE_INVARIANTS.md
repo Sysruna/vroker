@@ -101,9 +101,11 @@ happens in the adapter ([SETTLEMENT_ADAPTER.md](./SETTLEMENT_ADAPTER.md)).
 ### I7 — Every transition leaves a receipt
 
 Allowed, refused and failed transitions each emit a
-[receipt envelope](../schemas/receipt-envelope.schema.json) carrying `kind`, `outcome`, the
-subject digest and, optionally, the previous receipt's digest. A ledger of receipts reconstructs
-the history without trusting the store that produced it.
+[receipt envelope](../schemas/contracts/receipt.schema.json) carrying `receipt_type` (with
+`revocation` as a first-class type), `outcome` (`ok`, `denied`, `failed`, `closed`, `partial`,
+`unknown`), the `payload_digest` of the evidence and, optionally, the previous receipt's digest.
+`partial` and `unknown` are recorded as they are, not rounded to success. A ledger of receipts
+reconstructs the history without trusting the store that produced it.
 
 ### I8 — Dispute freezes, and only resolution unfreezes
 

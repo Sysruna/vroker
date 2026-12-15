@@ -17,7 +17,8 @@ its own licence and its own regulator: the settlement adapter.
 - It validates a manifest against [`../schemas/task.v0.2.schema.json`](../schemas/task.v0.2.schema.json).
 - It records verification evidence and pins each piece of evidence by `sha256`.
 - It emits a receipt when a transition is allowed, refused or fails
-  ([`../schemas/receipt-envelope.schema.json`](../schemas/receipt-envelope.schema.json)).
+  ([`../schemas/contracts/receipt.schema.json`](../schemas/contracts/receipt.schema.json)); a
+  settlement that could not be fully confirmed is recorded as `outcome: partial` or `unknown`.
 - It refuses to run at all if `settlement.adapter.custody` claims core custody — that value is not
   representable.
 
