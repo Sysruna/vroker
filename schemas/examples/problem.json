@@ -1,0 +1,8 @@
+{
+  "type": "urn:x-sysruna:problem:vroker/custody-not-supported",
+  "title": "Core custody is not supported",
+  "status": 409,
+  "detail": "Funds are held only by an authorized external settlement adapter.",
+  "retryable": false,
+  "trace_id": "01JF9Z8C5N4P7R"
+}

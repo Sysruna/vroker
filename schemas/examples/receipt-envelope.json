@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.2",
+  "receipt_id": "rcp_01JF9Z8D",
+  "kind": "settlement",
+  "occurred_at": "2026-12-15T08:10:00Z",
+  "issuer": {
+    "urn": "urn:x-sysruna:settlement:vroker/stripe-adapter@0.2.0"
+  },
+  "subject": {
+    "schema_version": "0.2",
+    "urn": "urn:x-sysruna:task:vroker/oss-webhook-retry-queue@0.2.0",
+    "sha256": "sha256:c9af1c22cf7fe65790c99bb08855716151b59e91c362790975445846b656f59a"
+  },
+  "outcome": "allowed",
+  "payload": {
+    "milestone": "m2-core",
+    "verification": "deterministic",
+    "dispute_open": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "decision": false,
+  "context": {
+    "policy_ref": "urn:x-sysruna:policy:vroker/release-invariants@0.2.0"
+  }
+}

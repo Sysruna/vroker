@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wgd85/vroker/main/schemas/settlement-adapter.schema.json",
+  "title": "Settlement adapter descriptor",
+  "description": "A voucher-free descriptor of the external component that actually moves money or credits. The protocol core stores no funds and runs no transfer code; this descriptor is how a manifest points at an adapter that does.",
+  "$comment": "schema_version 0.2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "adapter_urn",
+    "display_name",
+    "custody",
+    "modes",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "0.2",
+        "0.2.0"
+      ]
+    },
+    "adapter_urn": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "custody": {
+      "type": "string",
+      "enum": [
+        "none",
+        "external"
+      ],
+      "description": "none: no funds. external: the adapter is an authorized third party settling outside this protocol. Core-side custody is not representable."
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "volunteer",
+          "credit"
+        ]
+      }
+    },
+    "currencies": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 12
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "deposit_confirmed",
+          "release_requested",
+          "released",
+          "refunded",
+          "dispute_opened",
+          "dispute_resolved"
+        ]
+      },
+      "description": "Events the adapter emits; each one is mirrored by a receipt envelope."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Field name the adapter uses to deduplicate retries."
+    },
+    "endpoint_ref": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$",
+      "description": "Optional URN of the adapter's own API description."
+    },
+    "jurisdictions": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "spec_version": "0.2.0",
+  "task_id": "oss-webhook-retry-queue",
+  "title": "Implement a webhook retry queue with deterministic tests",
+  "settlement": {
+    "mode": "paid",
+    "currency": "USD_CENTS",
+    "budget_cap": 850,
+    "platform_fee_rate": 0.0,
+    "adapter": {
+      "adapter_urn": "urn:x-sysruna:settlement:vroker/stripe-adapter@0.2.0",
+      "custody": "external"
+    },
+    "release": {
+      "verification": "deterministic",
+      "auto_release_after_sec": 604800,
+      "challenge_window_sec": 259200
+    }
+  },
+  "milestones": [
+    {
+      "id": "m1-interface",
+      "title": "Interface and type definitions",
+      "weight_pct": 20,
+      "verification_cmd": "pytest tests/test_types.py"
+    },
+    {
+      "id": "m2-core",
+      "title": "Retry queue core with unit tests",
+      "weight_pct": 50,
+      "verification_cmd": "pytest tests/test_queue.py"
+    },
+    {
+      "id": "m3-integration",
+      "title": "Integration tests and documentation",
+      "weight_pct": 30,
+      "verification_cmd": "pytest -q"
+    }
+  ],
+  "optional_bindings": {
+    "rolemd": {
+      "urn": "urn:x-sysruna:rolemd:global/software-developer@0.1.0",
+      "sha256": "sha256:3b6cdfa40c4247ada63957ad432f56b500a147030469e7d081620bee14743c20",
+      "enforcement": "advisory"
+    },
+    "vestmd": {
+      "urn": "urn:x-sysruna:vestmd:global/scoped-repo-pr-only@0.1.0",
+      "sha256": "sha256:4c88fc0706166733b79b057fb97c7a63dce071c126bdcbbecd810d855609649b",
+      "enforcement": "required_if_present"
+    },
+    "agentapis": [
+      {
+        "urn": "urn:x-sysruna:agentapis:catalog/github-rest@1.2.0",
+        "sha256": "sha256:0877e953a44fe88a23489a6e8ee52b720221ec66f3dafd1f01c2b54855e13dfd",
+        "enforcement": "fail_closed"
+      }
+    ]
+  },
+  "ai_disclosure": {
+    "required": true,
+    "machine_readable": true,
+    "human_readable": true,
+    "contract": "urn:x-sysruna:contract:ai-disclosure@1.0.0"
+  }
+}

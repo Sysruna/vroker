@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.2",
+  "adapter_urn": "urn:x-sysruna:settlement:vroker/stripe-adapter@0.2.0",
+  "display_name": "Stripe settlement adapter (reference)",
+  "custody": "external",
+  "modes": [
+    "paid"
+  ],
+  "currencies": [
+    "USD_CENTS",
+    "EUR_CENTS"
+  ],
+  "events": [
+    "deposit_confirmed",
+    "release_requested",
+    "released",
+    "refunded",
+    "dispute_opened",
+    "dispute_resolved"
+  ],
+  "idempotency_key": "settlement_event_id",
+  "endpoint_ref": "urn:x-sysruna:api:vroker/stripe-adapter@0.2.0",
+  "jurisdictions": [
+    "US",
+    "KR",
+    "DE"
+  ]
+}
