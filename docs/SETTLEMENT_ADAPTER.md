@@ -34,7 +34,7 @@ its own licence and its own regulator: the settlement adapter.
 ```json
 {
   "schema_version": "0.2",
-  "adapter_urn": "urn:x-sysruna:settlement:vroker/example-adapter@0.2.0",
+  "adapter_urn": "urn:x-sysruna:adapter:vroker/example-adapter@0.2.0",
   "display_name": "Example settlement adapter (reference)",
   "custody": "external",
   "modes": ["paid"],

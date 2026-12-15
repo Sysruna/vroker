@@ -1,4 +1,4 @@
-# State machine invariants (`v0.2.0`)
+# State machine invariants (`v0.2.2`)
 
 The escrow state machine is the part a party can lose work or money over, so its rules are
 written as invariants rather than as prose. An implementation that violates one of these is wrong
@@ -46,13 +46,20 @@ of the following hold at the same instant:
 
 ```
 release_allowed :=
-      (verification_passed == true  OR  challenge_window_elapsed == true)
+      verification_passed == true
+  AND (challenge_window_elapsed == true  OR  requester_accepted == true)
   AND dispute_open == false
   AND worker_lease_valid == false     # nobody is mid-execution on that milestone
 ```
 
-The consequence is deliberate: a manifest whose `auto_release_after_sec` fires while a dispute is
-open does nothing. It waits.
+`verification_passed` is a conjunct, never a disjunct: an elapsed clock or an accepting requester
+removes the *wait*, not the *evidence*. (`v0.2.1` and earlier wrote this condition with `OR`
+between verification and the clock, which allowed a release with no verification at all — a
+release that no receipt can justify, and the defect this revision corrects.)
+
+Two consequences are deliberate: a manifest whose `auto_release_after_sec` fires while a dispute is
+open does nothing, and a manifest whose clock fires on work that never passed deterministic
+verification does nothing either. It waits.
 
 ### I3 — The challenge window is not shorter than the auto-release clock
 
@@ -67,11 +74,11 @@ is an implementation check, because JSON Schema cannot compare two numbers.
 
 ### I4 — Bindings are pinned, and verified before use
 
-Every `optional_bindings` entry carries `urn`, `sha256` and `enforcement`. Before executing under
-a profile, the worker:
+Every `optional_bindings` entry carries `urn`, `digest` and `enforcement` (the field is the shared
+identifier contract's `digest`, `sha256:<64 hex>`). Before executing under a profile, the worker:
 
 1. resolves the URN, fetches the bytes,
-2. hashes them and compares with `sha256`,
+2. hashes them and compares with `digest`,
 3. applies `enforcement`:
    - `advisory` — log the mismatch, continue without the profile;
    - `required_if_present` — if the profile was resolved, it must verify or the step fails;
@@ -126,9 +133,10 @@ release.
 ## Conformance checklist
 
 - [ ] `verification` is `deterministic`; no path releases without a receipt
-- [ ] a timer alone cannot release; a dispute blocks release regardless of elapsed time
+- [ ] a timer alone cannot release: verification is a conjunct, and a dispute blocks release
+      regardless of elapsed time
 - [ ] `auto_release_after_sec >= challenge_window_sec` is enforced when both are present
-- [ ] every binding is resolved, hashed and compared before use
+- [ ] every binding is resolved, hashed and compared against its `digest` before use
 - [ ] released amount never exceeds the awarded amount; integer minor units only
 - [ ] no code path holds, pools or transfers value
 - [ ] every transition emits a receipt with `outcome` and a subject digest

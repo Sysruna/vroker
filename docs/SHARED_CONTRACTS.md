@@ -1,4 +1,4 @@
-# Shared lightweight contracts (`v0.2.1`)
+# Shared lightweight contracts (`v0.2.2`)
 
 `vroker` has to interoperate with an ecosystem of independent tools — job-scope profiles,
 just-in-time delegation policies, API catalogues, settlement adapters, agent hubs and watchers —
@@ -13,7 +13,7 @@ Three rules make the set usable:
    schema by `$id` plus `sha256` and validates what it received.
 2. **A version is `MAJOR.MINOR.PATCH`.** `MAJOR` may remove or retype a member; `MINOR` only adds
    members or loosens a constraint; `PATCH` is a byte-level correction with no shape change. The
-   contract set below is `0.2.1`.
+   contract set below is `0.2.2`.
 3. **One set, one folder, one lock file.** All five contracts live in
    [`../schemas/contracts/`](../schemas/contracts) and are pinned together by
    [`contracts.lock.json`](../schemas/contracts/contracts.lock.json). The `VROKER.md` manifest
@@ -21,16 +21,19 @@ Three rules make the set usable:
 
 | File | Contract | `$id` |
 | --- | --- | --- |
-| [`identifier.schema.json`](../schemas/contracts/identifier.schema.json) | artifact identifier: RFC 8141 URN + SHA-256 digest | `https://schemas.sysruna.com/contracts/0.2.1/identifier.schema.json` |
-| [`schema-pin.schema.json`](../schemas/contracts/schema-pin.schema.json) | schema pinning metadata for offline or mirrored verification | `…/0.2.1/schema-pin.schema.json` |
-| [`authzen-decision.schema.json`](../schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision (`HTTP 200` + `decision`) | `…/0.2.1/authzen-decision.schema.json` |
-| [`problem.schema.json`](../schemas/contracts/problem.schema.json) | RFC 9457 problem details (`application/problem+json`) | `…/0.2.1/problem.schema.json` |
-| [`receipt.schema.json`](../schemas/contracts/receipt.schema.json) | unified receipt envelope with JCS payload digest | `…/0.2.1/receipt.schema.json` |
+| [`identifier.schema.json`](../schemas/contracts/identifier.schema.json) | artifact identifier: RFC 8141 URN + SHA-256 digest | `https://schemas.sysruna.com/contracts/0.2.2/identifier.schema.json` |
+| [`schema-pin.schema.json`](../schemas/contracts/schema-pin.schema.json) | schema pinning metadata for offline or mirrored verification | `…/0.2.2/schema-pin.schema.json` |
+| [`authzen-decision.schema.json`](../schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision (`HTTP 200` + `decision`) | `…/0.2.2/authzen-decision.schema.json` |
+| [`problem.schema.json`](../schemas/contracts/problem.schema.json) | RFC 9457 problem details (`application/problem+json`) | `…/0.2.2/problem.schema.json` |
+| [`receipt.schema.json`](../schemas/contracts/receipt.schema.json) | unified receipt envelope with JCS payload digest | `…/0.2.2/receipt.schema.json` |
 
 `contracts.lock.json` is the pin: for every contract it records `sha256`, `bytes` and `$id`, and
-under `wire_schemas` it records the wire schemas a repository ships besides the five contracts.
-The same bytes are what `syncdok` and `fromfive` pin, so a `vroker` receipt and a `syncdok`
-receipt can land in one ledger.
+under `wire_schemas` it records the wire schemas a repository ships besides the five contracts —
+here the `syncdok`/`fromfive` `pulse` and `claim` schemas, which `vroker` pins but does not ship.
+[`../scripts/verify-contracts.py`](../scripts/verify-contracts.py) re-hashes the checkout against
+the lock, and [`../.github/workflows/contracts.yml`](../.github/workflows/contracts.yml) runs it
+on every push, so a drifted copy fails before it can be consumed. The same bytes are what `syncdok`
+and `fromfive` pin, so a `vroker` receipt and a `syncdok` receipt can land in one ledger.
 
 ## Contract 1 — Identifier (`urn` + digest)
 
@@ -39,22 +42,26 @@ receipt can land in one ledger.
 
 ```json
 {
-  "urn": "urn:x-sysruna:policy:vroker/release-invariants@0.2.0",
+  "urn": "urn:x-sysruna:policy:vroker/release-invariants@0.2.2",
   "digest": "sha256:a2d58059afaadacca498294f1ad465b52f11875851c61ebed80fffcbc4d9c240"
 }
 ```
 
 - `urn` follows RFC 8141 shape `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>`. The `kind` is a
   closed list — `contract`, `schema`, `policy`, `tool`, `receipt`, `event`, `role`, `overlay`,
-  `api`, `catalog`, `task` — so a typo cannot invent a namespace. Pre-release and build suffixes
-  (`@0.2.0-rc.1`, `@0.2.0+build.7`) are valid SemVer and are accepted.
+  `api`, `catalog`, `task`, `agent`, `owner`, `adapter` — so a typo cannot invent a namespace. The
+  namespace is a reverse-domain label (`vroker`, `rolemd`, `syncdok`, …) and the name is one
+  segment, so `urn:x-sysruna:role:rolemd/software-developer@0.1.0` is valid and
+  `urn:x-sysruna:rolemd:global/software-developer@0.1.0` is not. Pre-release and build suffixes
+  (`@0.2.2-rc.1`, `@0.2.2+build.7`) are valid SemVer and are accepted.
 - `digest` is `sha256:` over the exact bytes referenced. A consumer re-hashes and refuses on
   mismatch.
 - `pinned_url` / `pinned_raw_url` and `enforcement` (`advisory`, `required_if_present`,
   `fail_closed`) say where the artifact can be fetched and how strict a missing pin is.
 - This is the object used by `optional_bindings` (`SPEC.md` §7) and by `optional_bindings` in a
-  manifest. Pinning a profile to a digest is what closes the TOCTOU window between bid and
-  settlement ([STATE_MACHINE_INVARIANTS.md](./STATE_MACHINE_INVARIANTS.md), invariant I4).
+  manifest, where the member is named `digest`. Pinning a profile to a digest is what closes the
+  TOCTOU window between bid and settlement
+  ([STATE_MACHINE_INVARIANTS.md](./STATE_MACHINE_INVARIANTS.md), invariant I4).
 
 ## Contract 2 — Schema pinning
 
@@ -64,9 +71,9 @@ receipt can land in one ledger.
 ```json
 {
   "schema_version": "0.2",
-  "schema_urn": "urn:x-sysruna:schema:vroker/task@0.2.0",
-  "digest": "sha256:244c4ee555c3b2468ba28015844b7ce45c35047c5355b5aa455fb7345f42375d",
-  "pinned_url": "https://github.com/wgd85/vroker/blob/v0.2.1/schemas/task.v0.2.schema.json",
+  "schema_urn": "urn:x-sysruna:schema:vroker/task@0.2.2",
+  "digest": "sha256:144187f72c0d36ce0fb7de3b348aa1a26f00007835740562340033b8ce8eb6eb",
+  "pinned_url": "https://github.com/wgd85/vroker/blob/v0.2.2/schemas/task.v0.2.schema.json",
   "canonicalization": "rfc8785-jcs"
 }
 ```
@@ -93,7 +100,7 @@ differently: one it accepts, the other it may retry.
   "decision": false,
   "context": {
     "reason": "core custody is not representable",
-    "policy_urn": "urn:x-sysruna:policy:vroker/release-invariants@0.2.0",
+    "policy_urn": "urn:x-sysruna:policy:vroker/release-invariants@0.2.2",
     "policy_digest": "sha256:a2d58059afaadacca498294f1ad465b52f11875851c61ebed80fffcbc4d9c240"
   }
 }
@@ -124,7 +131,8 @@ differently: one it accepts, the other it may retry.
 - Required: `type`, `title`, `status`, `retryable`. A client decides whether to retry from the
   body, not from the status code alone.
 - RFC 9457 §3.2 extension members are allowed (`additionalProperties: true`); this project uses
-  `detail`, `instance`, `trace_id`, `retry_after_sec`, `tos_tier` and `invalid_params[]`.
+  `detail`, `instance`, `trace_id`, `retry_after_sec`, `tos_tier`, `alternative_api_urn` and
+  `invalid_params[]`.
 - `401` also sends `WWW-Authenticate: Bearer error="invalid_token"` (RFC 6750).
 
 ## Contract 4 — Receipt envelope
@@ -138,7 +146,7 @@ translator.
 
 ```json
 {
-  "receipt_version": "0.2.1",
+  "receipt_version": "0.2.2",
   "receipt_id": "rcp_01JF9Z8D",
   "receipt_type": "settlement",
   "issued_at": "2026-12-15T08:10:00Z",
@@ -158,6 +166,7 @@ translator.
 - `issued_at` is an RFC 3339 UTC timestamp with a `Z` suffix.
 - `payload_digest` seals the payload that stayed behind (JCS canonicalised); `prev_receipt_digest`
   chains receipts when a deployment keeps a ledger; `policy_urn` / `policy_digest` pin the policy
-  that produced a decision; `span_id` links the receipt to a trace.
+  that produced a decision; `span_id` links the receipt to a trace; `signature` carries a detached
+  JWS when a deployment signs its ledger.
 - Receipts are metadata. They never carry a credential, a document body or personal data — the
   envelope has no field for it, deliberately. A worker's identity is a URN, not a person.

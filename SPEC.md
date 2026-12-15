@@ -43,8 +43,8 @@ manifests and adapters. They do not change `v0.1.0-alpha` behaviour.
 The protocol core defines **what** a milestone settlement is and **when** it is allowed. It does
 not hold, pool or transfer value.
 
-- `settlement.adapter` names an external settlement adapter: `adapter_urn`, optional `sha256`
-  digest of its descriptor, and `custody`: `none` (nothing of value is held) or `external` (an
+- `settlement.adapter` names an external settlement adapter: `adapter_urn`, optional `digest`
+  (`sha256:<hex>`) of its descriptor, and `custody`: `none` (nothing of value is held) or `external` (an
   authorized third party releases outside this protocol). Core custody is not representable.
 - The adapter descriptor is specified by `schemas/settlement-adapter.schema.json`.
 - `paid` mode is a non-custodial specification; `credit` mode is **non-monetary,
@@ -58,13 +58,18 @@ Every optional binding is an object, never a bare string:
 ```yaml
 optional_bindings:
   rolemd:
-    urn: "urn:x-sysruna:rolemd:global/software-developer@0.1.0"
-    sha256: "sha256:…"          # digest of the exact profile bytes
+    urn: "urn:x-sysruna:role:rolemd/software-developer@0.1.0"
+    digest: "sha256:…"          # digest of the exact profile bytes
     enforcement: advisory       # advisory | required_if_present | fail_closed
 ```
 
-A consumer resolves the URN, hashes the bytes, compares with `sha256`, and applies `enforcement`
-when they differ or the profile cannot be fetched. This closes the time-of-check/time-of-use
+A consumer resolves the URN, hashes the bytes, compares with `digest`, and applies `enforcement`
+when they differ or the profile cannot be fetched. `digest` and the URN grammar are the ones in
+`schemas/contracts/identifier.schema.json` (`0.2.2`): a closed kind list
+(`contract`, `schema`, `policy`, `tool`, `receipt`, `event`, `role`, `overlay`, `api`, `catalog`,
+`task`, `agent`, `owner`, `adapter`), a reverse-domain namespace and a SemVer version. The
+bindings a manifest may carry are `rolemd`, `vestmd`, `syncdok`, `fromfive` and a list of
+`agentapis` catalog entries. This closes the time-of-check/time-of-use
 window between bid and execution. `schemas/task.v0.2.schema.json` does not represent an unpinned
 binding.
 
@@ -73,8 +78,10 @@ binding.
 - `settlement.release.verification` is fixed to `deterministic`. There is no discretionary
   release path and no human-judgement default.
 - `auto_release_after_sec` is a clock start, not a trigger. A release requires **all** of:
-  `(verification passed OR challenge_window_sec elapsed) AND dispute_open == false AND no worker
-  lease is active`.
+  `verification_passed == true AND (challenge_window_elapsed == true OR requester_accepted ==
+  true) AND dispute_open == false AND worker_lease_valid == false`. Verification is never optional
+  and a clock never substitutes for it: the elapsed window (or an explicit requester acceptance)
+  only removes the wait, not the evidence.
 - `auto_release_after_sec >= challenge_window_sec`, and `challenge_window_sec` is required
   whenever `auto_release_after_sec > 0`.
 - States, transitions and the failure paths: `docs/STATE_MACHINE_INVARIANTS.md`.
@@ -88,9 +95,11 @@ on. Detail: `docs/AI_DISCLOSURE.md` (EU AI Act Article 50).
 
 ## 10. Contracts and errors
 
-- Identity and integrity: `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` + `sha256:<hex>`.
-- Schemas: JSON Schema Draft 2020-12, `schema_version` `MAJOR.MINOR`, `$id` pinned to the raw
-  file URL.
+- Identity and integrity: `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` + `sha256:<hex>`,
+  as defined once in `schemas/contracts/identifier.schema.json` (`0.2.2`).
+- Schemas: JSON Schema Draft 2020-12, `schema_version` `MAJOR.MINOR`, `$id` pinned to a version
+  tag (`https://schemas.sysruna.com/<project>/<version>/<file>`), never to the moving `main`
+  branch.
 - Policy refusal: AuthZEN 1.0, `HTTP 200` + `{"decision": false}`.
 - Transport, authentication and system failure: RFC 9457 `application/problem+json` with
   `retryable` and `trace_id`; `401` also carries RFC 6750 `WWW-Authenticate`.

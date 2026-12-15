@@ -45,7 +45,7 @@ answer is a documented refusal rather than an argument.
   transmission (18 U.S.C. § 1960, GENIUS Act), and EU MiCA CASP authorisation.
 - Detail: [REGULATORY_BOUNDARIES.md](./REGULATORY_BOUNDARIES.md).
 
-## 3. Optional bindings are pinned (`urn` + `sha256` + `enforcement`)
+## 3. Optional bindings are pinned (`urn` + `digest` + `enforcement`)
 
 **Finding.** `optional_bindings` named a profile by a mutable string. Between bid and settlement
 the referenced policy could change — the classic time-of-check/time-of-use hole — and a worker
@@ -56,7 +56,7 @@ could execute under a profile nobody agreed to.
 | Member | Meaning |
 | --- | --- |
 | `urn` | `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` — identity of the profile |
-| `sha256` | digest of the exact bytes; the consumer re-hashes before use and refuses on mismatch |
+| `digest` | digest of the exact bytes (`sha256:<hex>`, renamed from `sha256` in `v0.2.2` to match the shared identifier contract); the consumer re-hashes before use and refuses on mismatch |
 | `enforcement` | `advisory` \| `required_if_present` \| `fail_closed` — what to do when the profile cannot be fetched or fails to verify |
 
 An unpinned reference is not representable in `0.2.0`. The schema is closed: adding a field means
@@ -70,11 +70,15 @@ was about to dispute it.
 
 **Change.** Release requires all of:
 
-1. **deterministic verification** is the only accepted basis (`settlement.release.verification`
-   is fixed to `deterministic`; there is no discretionary default), **or** the
-   `challenge_window_sec` has elapsed; **and**
-2. no dispute is open (`dispute_open == false`) at the moment of release;
-3. `auto_release_after_sec`, when set, is at least `challenge_window_sec`.
+1. **deterministic verification** passed (`verification_passed == true`) — the only accepted
+   basis (`settlement.release.verification` is fixed to `deterministic`; there is no discretionary
+   default); **and**
+2. the `challenge_window_sec` has elapsed **or** the requester has explicitly accepted
+   (`challenge_window_elapsed == true OR requester_accepted == true`) — the wait is waived, the
+   verification never is; **and**
+3. no dispute is open (`dispute_open == false`) and no worker lease is active
+   (`worker_lease_valid == false`) at the moment of release;
+4. `auto_release_after_sec`, when set, is at least `challenge_window_sec`.
 
 `auto_release_after_sec` alone never triggers a release. The state machine, the allowed
 transitions and the failure paths are in [STATE_MACHINE_INVARIANTS.md](./STATE_MACHINE_INVARIANTS.md).

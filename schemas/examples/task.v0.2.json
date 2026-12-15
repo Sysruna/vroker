@@ -8,7 +8,7 @@
     "budget_cap": 850,
     "platform_fee_rate": 0.0,
     "adapter": {
-      "adapter_urn": "urn:x-sysruna:settlement:vroker/stripe-adapter@0.2.0",
+      "adapter_urn": "urn:x-sysruna:adapter:vroker/stripe-adapter@0.2.0",
       "custody": "external"
     },
     "release": {
@@ -39,19 +39,29 @@
   ],
   "optional_bindings": {
     "rolemd": {
-      "urn": "urn:x-sysruna:rolemd:global/software-developer@0.1.0",
-      "sha256": "sha256:3b6cdfa40c4247ada63957ad432f56b500a147030469e7d081620bee14743c20",
+      "urn": "urn:x-sysruna:role:rolemd/software-developer@0.1.0",
+      "digest": "sha256:3b6cdfa40c4247ada63957ad432f56b500a147030469e7d081620bee14743c20",
       "enforcement": "advisory"
     },
     "vestmd": {
-      "urn": "urn:x-sysruna:vestmd:global/scoped-repo-pr-only@0.1.0",
-      "sha256": "sha256:4c88fc0706166733b79b057fb97c7a63dce071c126bdcbbecd810d855609649b",
+      "urn": "urn:x-sysruna:policy:vestmd/scoped-repo-pr-only@0.1.0",
+      "digest": "sha256:4c88fc0706166733b79b057fb97c7a63dce071c126bdcbbecd810d855609649b",
       "enforcement": "required_if_present"
+    },
+    "syncdok": {
+      "urn": "urn:x-sysruna:schema:syncdok/pulse@2.0.0",
+      "digest": "sha256:d5ddb7153169e757c83bcc213992c9ba6288bfed87e3e907051c6f170b56b593",
+      "enforcement": "required_if_present"
+    },
+    "fromfive": {
+      "urn": "urn:x-sysruna:schema:fromfive/claim@2.0.0",
+      "digest": "sha256:e96c965f58c6805004c9e1f7d93a1992a31e975e678d3b370b4f03102cac416a",
+      "enforcement": "advisory"
     },
     "agentapis": [
       {
-        "urn": "urn:x-sysruna:agentapis:catalog/github-rest@1.2.0",
-        "sha256": "sha256:0877e953a44fe88a23489a6e8ee52b720221ec66f3dafd1f01c2b54855e13dfd",
+        "urn": "urn:x-sysruna:catalog:agentapis/github-rest@1.2.0",
+        "digest": "sha256:0877e953a44fe88a23489a6e8ee52b720221ec66f3dafd1f01c2b54855e13dfd",
         "enforcement": "fail_closed"
       }
     ]
@@ -60,6 +70,6 @@
     "required": true,
     "machine_readable": true,
     "human_readable": true,
-    "contract": "urn:x-sysruna:contract:ai-disclosure@1.0.0"
+    "contract": "urn:x-sysruna:contract:sysruna/ai-disclosure@1.0.0"
   }
 }

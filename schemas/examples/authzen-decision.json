@@ -2,7 +2,7 @@
   "decision": false,
   "context": {
     "reason": "core custody is not representable",
-    "policy_urn": "urn:x-sysruna:policy:vroker/release-invariants@0.2.0",
+    "policy_urn": "urn:x-sysruna:policy:vroker/release-invariants@0.2.2",
     "policy_digest": "sha256:a2d58059afaadacca498294f1ad465b52f11875851c61ebed80fffcbc4d9c240"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": "0.2",
-  "adapter_urn": "urn:x-sysruna:settlement:vroker/stripe-adapter@0.2.0",
+  "adapter_urn": "urn:x-sysruna:adapter:vroker/stripe-adapter@0.2.0",
   "display_name": "Stripe settlement adapter (reference)",
   "custody": "external",
   "modes": [

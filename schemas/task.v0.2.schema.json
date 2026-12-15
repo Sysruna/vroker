@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/wgd85/vroker/main/schemas/task.v0.2.schema.json",
-  "title": "VROKER.md task manifest (v0.2.0)",
-  "description": "v0.2.0 manifest: settlement is delegated to an external settlement adapter, optional bindings are pinned by urn + sha256 + enforcement, and release follows deterministic verification plus a challenge window with no open dispute. See docs/P0_AUDIT_SPEC_v0.2.md and docs/STATE_MACHINE_INVARIANTS.md.",
-  "$comment": "schema_version 0.2 - additive changes only within 0.2.x",
+  "$id": "https://schemas.sysruna.com/vroker/0.2.2/task.v0.2.schema.json",
+  "title": "VROKER.md task manifest (v0.2.0, closed by v0.2.2)",
+  "description": "v0.2.0 manifest, closed in v0.2.2: settlement is delegated to an external settlement adapter, optional bindings are pinned by urn + digest + enforcement, release follows deterministic verification AND a challenge window or an explicit requester acceptance, with no open dispute, and volunteer/credit stay non-custodial and non-monetary by schema constraint. See docs/P0_AUDIT_SPEC_v0.2.md, docs/STATE_MACHINE_INVARIANTS.md and docs/SHARED_CONTRACTS.md.",
+  "$comment": "schema_version 0.2 - additive changes only within 0.2.x; $id is tag-pinned, never the moving main branch",
   "type": "object",
   "required": [
     "spec_version",
@@ -94,13 +94,10 @@
           "additionalProperties": false,
           "properties": {
             "adapter_urn": {
-              "type": "string",
-              "maxLength": 200,
-              "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+              "$ref": "#/$defs/urn"
             },
-            "sha256": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
+            "digest": {
+              "$ref": "#/$defs/digest"
             },
             "custody": {
               "type": "string",
@@ -128,7 +125,7 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 31536000,
-              "description": "Clock start for automatic release. Never fires on its own: it requires (deterministic verification passed OR challenge_window_sec elapsed) AND no open dispute, and it must be >= challenge_window_sec."
+              "description": "Clock start for automatic release. Never fires on its own: it requires deterministic verification_passed == true AND (challenge_window_elapsed == true OR requester_accepted == true) AND dispute_open == false AND worker_lease_valid == false, and it must be >= challenge_window_sec."
             },
             "challenge_window_sec": {
               "type": "integer",
@@ -157,7 +154,73 @@
             }
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "volunteer"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "currency": {
+                "const": "NONE",
+                "description": "volunteer mode is non-monetary: no currency exists."
+              },
+              "budget_cap": {
+                "const": 0,
+                "description": "volunteer mode is non-monetary: the cap is exactly 0."
+              },
+              "adapter": {
+                "properties": {
+                  "custody": {
+                    "const": "none",
+                    "description": "volunteer mode is non-custodial: no adapter may hold value."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "credit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "currency": {
+                "const": "CREDIT",
+                "description": "credit mode is non-monetary: reciprocal barter credits, never a fiat leg."
+              },
+              "budget_cap": {
+                "minimum": 1,
+                "description": "credit mode needs a positive credit cap."
+              },
+              "adapter": {
+                "properties": {
+                  "custody": {
+                    "const": "none",
+                    "description": "credit mode is non-custodial: credits are never held as funds."
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "milestones": {
       "type": "array",
@@ -200,12 +263,18 @@
     "optional_bindings": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Every binding carries urn + sha256 + enforcement; an unpinned reference is refused because it cannot be verified at use time.",
+      "description": "Every binding carries urn + digest + enforcement; an unpinned reference is refused because it cannot be verified at use time.",
       "properties": {
         "rolemd": {
           "$ref": "#/$defs/binding"
         },
         "vestmd": {
+          "$ref": "#/$defs/binding"
+        },
+        "syncdok": {
+          "$ref": "#/$defs/binding"
+        },
+        "fromfive": {
           "$ref": "#/$defs/binding"
         },
         "agentapis": {
@@ -235,9 +304,7 @@
           "default": true
         },
         "contract": {
-          "type": "string",
-          "maxLength": 200,
-          "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+          "$ref": "#/$defs/urn"
         }
       }
     },
@@ -247,24 +314,31 @@
     }
   },
   "$defs": {
+    "urn": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^urn:x-sysruna:(contract|schema|policy|tool|receipt|event|role|overlay|api|catalog|task|agent|owner|adapter):[a-z0-9][a-z0-9.-]{0,62}/[a-z0-9][a-z0-9._-]{0,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$",
+      "description": "Shared identifier contract 0.2.2 (schemas/contracts/identifier.schema.json): closed kind list, reverse-domain namespace, name, SemVer."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the referenced bytes under the shared identifier contract. Re-hash before use."
+    },
     "binding": {
       "type": "object",
       "required": [
         "urn",
-        "sha256",
+        "digest",
         "enforcement"
       ],
       "additionalProperties": false,
       "properties": {
         "urn": {
-          "type": "string",
-          "maxLength": 200,
-          "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+          "$ref": "#/$defs/urn"
         },
-        "sha256": {
-          "type": "string",
-          "pattern": "^sha256:[a-f0-9]{64}$",
-          "description": "Digest of the referenced profile. Re-hash before use."
+        "digest": {
+          "$ref": "#/$defs/digest"
         },
         "enforcement": {
           "type": "string",

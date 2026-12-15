@@ -10,8 +10,11 @@ commission, bid on, verify, and settle work transparently across any model or ru
 `v0.2.0` is a specification release — settlement delegated to an external adapter, pinned
 bindings, deterministic release with a challenge window, and an outbound AI notice.
 `v0.2.1` is a contract hotfix on top of it: the five shared lightweight contracts in one path
-with a lock file, and the receipt envelope completed. The runtime that implements `v0.2.x` is the
-next development round; nothing in `src/` changed for either release.
+with a lock file, and the receipt envelope completed. `v0.2.2` closes the set: the `0.2.2`
+contracts (now seven pinned files, with the `claim` and `pulse` wire schemas) in both `vroker` and
+`syncdok`, bindings pinned by `urn` + `digest`, a tag-pinned `$id`, and the release invariant
+corrected so verification is a conjunct and never a disjunct. The runtime that implements `v0.2.x`
+is the next development round; nothing in `src/` changed for any of these releases.
 
 ## Why `VROKER.md`?
 
@@ -50,13 +53,36 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 | --- | --- | --- |
 | `settlement_adapter` is separated from the core | the protocol cannot both define a contract and hold money | [docs/SETTLEMENT_ADAPTER.md](docs/SETTLEMENT_ADAPTER.md) |
 | Non-custodial and non-monetary, with the regulation named | a contributor knows which feature requests are refused, and why | [docs/REGULATORY_BOUNDARIES.md](docs/REGULATORY_BOUNDARIES.md) |
-| `optional_bindings` = `urn` + `sha256` + `enforcement` | a pinned profile cannot change between bid and settlement | [SPEC.md §7](SPEC.md) |
+| `optional_bindings` = `urn` + `digest` + `enforcement` | a pinned profile cannot change between bid and settlement | [SPEC.md §7](SPEC.md) |
 | Deterministic release, `auto_release_after_sec` × `challenge_window_sec` | a timer alone can never release value, and a dispute freezes it | [docs/STATE_MACHINE_INVARIANTS.md](docs/STATE_MACHINE_INVARIANTS.md) |
 | Outbound AI notice, Default-On | a person on the other side knows a machine wrote it, and for whom | [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) |
-| Shared lightweight contracts (four in `v0.2.0`, five in `v0.2.1`) | interoperate without an SDK, and keep policy refusal distinct from failure | [docs/SHARED_CONTRACTS.md](docs/SHARED_CONTRACTS.md) |
+| Shared lightweight contracts (four in `v0.2.0`, five in `v0.2.1`, seven pinned files in `v0.2.2`) | interoperate without an SDK, and keep policy refusal distinct from failure | [docs/SHARED_CONTRACTS.md](docs/SHARED_CONTRACTS.md) |
 
 The audit that drove these is written up finding by finding in
 [docs/P0_AUDIT_SPEC_v0.2.md](docs/P0_AUDIT_SPEC_v0.2.md).
+
+### What `v0.2.2` changes
+
+Closing pass over the design and schema surface — still no runtime code:
+
+- the shared contract set is the published `0.2.2` bytes (five contracts plus the `claim` and
+  `pulse` wire schemas in `contracts.lock.json`), and
+  [`scripts/verify-contracts.py`](scripts/verify-contracts.py) checks `sha256`, `bytes` and `$id`
+  against the lock in CI ([`.github/workflows/contracts.yml`](.github/workflows/contracts.yml));
+- **release invariant corrected (breaking for `0.2.x` readers of the prose):** automatic release is
+  `verification_passed == true AND (challenge_window_elapsed == true OR requester_accepted == true)
+  AND dispute_open == false AND worker_lease_valid == false`. `v0.2.1` joined verification and the
+  clock with `OR`, which let a clock release unverified work;
+- bindings carry `digest` (the shared identifier contract's name) instead of `sha256`, and
+  `optional_bindings` gains `syncdok` and `fromfive` beside `rolemd`, `vestmd` and `agentapis`;
+- every URN in the manifest schema now uses the one grammar from
+  `schemas/contracts/identifier.schema.json` (`0.2.2`): closed kind list, reverse-domain namespace,
+  SemVer;
+- `volunteer` / `credit` are enforced by `allOf`/`if`/`then`: `volunteer` is `budget_cap: 0`,
+  `currency: "NONE"`, `custody: "none"`; `credit` is `currency: "CREDIT"`, `budget_cap >= 1`,
+  `custody: "none"` — neither can be represented with a monetary leg;
+- `schemas/task.v0.2.schema.json` and `schemas/settlement-adapter.schema.json` carry a tag-pinned
+  `$id` (`https://schemas.sysruna.com/vroker/0.2.2/…`) instead of one on the moving `main` branch.
 
 ### What `v0.2.1` changes
 
@@ -87,17 +113,18 @@ Contract-only hotfix — no runtime code, no `examples/` manifest:
 ## Schemas
 
 JSON Schema Draft 2020-12, `schema_version` on every instance. The five shared lightweight
-contracts live in [`schemas/contracts/`](schemas/contracts) at the `0.2.1` revision, byte-identical
+contracts live in [`schemas/contracts/`](schemas/contracts) at the `0.2.2` revision, byte-identical
 to the published standard and pinned together by
-[`contracts.lock.json`](schemas/contracts/contracts.lock.json) (`sha256` + `bytes` + `$id`).
+[`contracts.lock.json`](schemas/contracts/contracts.lock.json) (`sha256` + `bytes` + `$id`); the
+lock also pins the `syncdok`/`fromfive` wire schemas, which this repository does not ship.
 
 | Schema | Contract | Since |
 | --- | --- | --- |
-| [`contracts/identifier.schema.json`](schemas/contracts/identifier.schema.json) | URN + SHA-256 identifier | `0.2.1` |
-| [`contracts/schema-pin.schema.json`](schemas/contracts/schema-pin.schema.json) | schema pinning metadata (`rfc8785-jcs`) | `0.2.1` |
-| [`contracts/authzen-decision.schema.json`](schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision | `0.2.1` |
-| [`contracts/problem.schema.json`](schemas/contracts/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` | `0.2.1` |
-| [`contracts/receipt.schema.json`](schemas/contracts/receipt.schema.json) | unified receipt envelope | `0.2.1` |
+| [`contracts/identifier.schema.json`](schemas/contracts/identifier.schema.json) | URN + SHA-256 identifier | `0.2.2` |
+| [`contracts/schema-pin.schema.json`](schemas/contracts/schema-pin.schema.json) | schema pinning metadata (`rfc8785-jcs`) | `0.2.2` |
+| [`contracts/authzen-decision.schema.json`](schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision | `0.2.2` |
+| [`contracts/problem.schema.json`](schemas/contracts/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` | `0.2.2` |
+| [`contracts/receipt.schema.json`](schemas/contracts/receipt.schema.json) | unified receipt envelope | `0.2.2` |
 | [`task.schema.json`](schemas/task.schema.json) | `VROKER.md` manifest, implemented by the validator | `0.1.0-alpha` |
 | [`task.v0.2.schema.json`](schemas/task.v0.2.schema.json) | manifest with a settlement adapter, pinned bindings, deterministic release | `0.2.0` |
 | [`settlement-adapter.schema.json`](schemas/settlement-adapter.schema.json) | external settlement adapter descriptor | `0.2.0` |

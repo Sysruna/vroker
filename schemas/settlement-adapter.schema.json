@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/wgd85/vroker/main/schemas/settlement-adapter.schema.json",
-  "title": "Settlement adapter descriptor",
+  "$id": "https://schemas.sysruna.com/vroker/0.2.2/settlement-adapter.schema.json",
+  "title": "Settlement adapter descriptor (v0.2.2)",
   "description": "A voucher-free descriptor of the external component that actually moves money or credits. The protocol core stores no funds and runs no transfer code; this descriptor is how a manifest points at an adapter that does.",
-  "$comment": "schema_version 0.2",
+  "$comment": "schema_version 0.2 - additive changes only within 0.2.x; $id is tag-pinned, never the moving main branch",
   "type": "object",
   "required": [
     "schema_version",
@@ -24,8 +24,8 @@
     },
     "adapter_urn": {
       "type": "string",
-      "maxLength": 200,
-      "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+      "maxLength": 300,
+      "pattern": "^urn:x-sysruna:(contract|schema|policy|tool|receipt|event|role|overlay|api|catalog|task|agent|owner|adapter):[a-z0-9][a-z0-9.-]{0,62}/[a-z0-9][a-z0-9._-]{0,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
     },
     "display_name": {
       "type": "string",
@@ -88,7 +88,7 @@
     "endpoint_ref": {
       "type": "string",
       "maxLength": 200,
-      "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$",
+      "pattern": "^urn:x-sysruna:(contract|schema|policy|tool|receipt|event|role|overlay|api|catalog|task|agent|owner|adapter):[a-z0-9][a-z0-9.-]{0,62}/[a-z0-9][a-z0-9._-]{0,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$",
       "description": "Optional URN of the adapter's own API description."
     },
     "jurisdictions": {

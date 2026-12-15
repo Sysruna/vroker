@@ -3,6 +3,63 @@
 All notable changes to `vroker` are recorded here. The format follows Keep a Changelog, and the
 project tags `MAJOR.MINOR.PATCH`-shaped releases on `main`.
 
+## [v0.2.2] — 2026-12-15
+
+Closing pass over the design and schema surface. **No runtime code changed**: `src/vroker/`,
+`tests/`, `examples/` and `schemas/task.schema.json` are untouched, and CI gates 1–3 stay green.
+
+### Fixed
+
+- **I2 — `docs/STATE_MACHINE_INVARIANTS.md` wrote the release condition with `OR`.**
+  `(verification_passed == true OR challenge_window_elapsed == true)` allowed a release of work
+  that never passed deterministic verification. The condition is now
+  `verification_passed == true AND (challenge_window_elapsed == true OR requester_accepted ==
+  true) AND dispute_open == false AND worker_lease_valid == false`: verification is a conjunct, and
+  the elapsed window or an explicit requester acceptance removes only the wait.
+- `SPEC.md` §8 and `docs/P0_AUDIT_SPEC_v0.2.md` §4 carry the same corrected condition.
+- `schemas/task.v0.2.schema.json`'s `auto_release_after_sec` description carries it too.
+
+### Changed
+
+- **The published `0.2.2` contract bytes.** The five contracts in `schemas/contracts/` and
+  `contracts.lock.json` are replaced byte for byte with the `0.2.2` standard; the lock now also
+  pins the `syncdok`/`fromfive` `claim` and `pulse` wire schemas (`wire_schemas`), which this
+  repository does not ship.
+- `schemas/task.v0.2.schema.json`:
+  - `optional_bindings` gains `syncdok` and `fromfive` beside `rolemd`, `vestmd` and `agentapis`;
+  - the binding hash member is `digest` (the shared identifier contract's name) instead of
+    `sha256`, in the manifest schema, the adapter descriptor and every example;
+  - every URN uses the one grammar from `schemas/contracts/identifier.schema.json` (`0.2.2`):
+    closed 14-kind list, reverse-domain namespace, one-segment name, SemVer, via a shared
+    `$defs/urn`. The `rolemd`/`vestmd`/`agentapis`/`settlement` example URNs were retyped to the
+    legal kinds (`role`, `policy`, `catalog`, `adapter`);
+  - `volunteer` / `credit` are enforced by `allOf`/`if`/`then` instead of prose: `volunteer` ⇒
+    `budget_cap: 0`, `currency: "NONE"`, `adapter.custody: "none"`; `credit` ⇒
+    `currency: "CREDIT"`, `budget_cap >= 1`, `adapter.custody: "none"`.
+- `schemas/task.v0.2.schema.json` and `schemas/settlement-adapter.schema.json` take a tag-pinned
+  `$id` (`https://schemas.sysruna.com/vroker/0.2.2/…`) instead of a `main`-branch raw URL;
+  `settlement-adapter.schema.json` uses the same URN grammar in `adapter_urn` and `endpoint_ref`.
+- `schemas/examples/`: `task.v0.2.json` carries `digest` and the new bindings, `receipt.json` is
+  `receipt_version: "0.2.2"`, `schema-pin.json` pins the `0.2.2` tag and the real digest of
+  `schemas/task.v0.2.schema.json`, and the adapter / policy example URNs are retyped.
+- `docs/SHARED_CONTRACTS.md` rewritten for the `0.2.2` set (seven pinned files, the 14-kind URN
+  grammar, `digest`, `receipt_version` `0.2.2`), and it now points at the CI verifier.
+- `docs/SETTLEMENT_ADAPTER.md`, `README.md` follow the `digest` rename and the `adapter` URN kind.
+
+### Added
+
+- `.github/workflows/contracts.yml` and `scripts/verify-contracts.py` (standard library only):
+  every locked contract must exist, match its `sha256` and `bytes`, and carry the locked `$id`, so
+  a drifted copy fails CI before anyone consumes it.
+
+### Compatibility
+
+- `spec_version` stays `0.2.0` (additive changes only within `0.2.x`), and `v0.1.0-alpha`
+  behaviour, `schemas/task.schema.json`, `examples/*.json` and the validator are unchanged.
+- A `v0.2.1` manifest that pinned a binding with `sha256`, used a `rolemd:`/`vestmd:` URI kind, or
+  declared `volunteer` with a non-zero cap no longer validates; the `0.2.1` bytes stay readable in
+  the `v0.2.1` tag.
+
 ## [v0.2.1] — 2026-12-15
 
 Contract hotfix on top of `v0.2.0`. **No runtime code changed**: `src/vroker/`, `tests/`,
