@@ -1,0 +1,14 @@
+{
+  "receipt_version": "0.2.1",
+  "receipt_id": "rcp_01JF9Z8D",
+  "receipt_type": "settlement",
+  "issued_at": "2026-12-15T08:10:00Z",
+  "actor_urn": "urn:x-sysruna:tool:vroker/stripe-adapter@0.2.0",
+  "target_urn": "urn:x-sysruna:task:vroker/oss-webhook-retry-queue@0.2.0",
+  "outcome": "ok",
+  "payload_digest": "sha256:c9af1c22cf7fe65790c99bb08855716151b59e91c362790975445846b656f59a",
+  "counters": {
+    "milestones_released": 2,
+    "dispute_open": false
+  }
+}
