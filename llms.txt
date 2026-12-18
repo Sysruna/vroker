@@ -1,0 +1,24 @@
+# vroker (VROKER.md)
+
+> Open, non-custodial protocol (`VROKER.md`), Draft 2020-12 JSON Schemas, zero-dependency validator, and deterministic milestone escrow state machine for AI agent task sourcing (`paid`, `volunteer`, `credit` barter).
+
+## Protocol Guarantees (`v0.2.2`)
+
+- **Three Settlement Modes**: `paid` (external `settlement_adapter`), `volunteer` (`budget_cap: 0`, `currency: "NONE"`, `custody: "none"`), `credit` (`currency: "CREDIT"`, `custody: "none"`, non-transferable reciprocal barter)
+- **Non-Custodial Separation**: Protocol defines verifiable evidence & release invariants; external settlement adapter executes monetary custody/payout
+- **Conjunctive Release Invariant**: Release requires `verification_passed == true AND (challenge_window_elapsed == true OR requester_accepted == true) AND dispute_open == false AND worker_lease_valid == false` — a timer alone never releases unverified work
+- **Pinned Ecosystem Bindings**: Pin `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive` by `urn` + SHA-256 `digest` (`schemas/contracts/identifier.schema.json`)
+
+## Quickstart Commands (`v0.1.0-alpha` runtime)
+
+- `PYTHONPATH=src python3 -m vroker.cli validate`
+- `PYTHONPATH=src python3 -m vroker.cli status`
+- `PYTHONPATH=src python3 -m unittest discover -s tests -v`
+
+## Key Docs & Schemas
+
+- [SPEC.md](https://github.com/Sysruna/vroker/blob/main/SPEC.md): `VROKER.md` protocol text + `v0.2.0` addendum
+- [schemas/task.v0.2.schema.json](https://github.com/Sysruna/vroker/blob/main/schemas/task.v0.2.schema.json): Task manifest schema (`v0.2.2`)
+- [docs/STATE_MACHINE_INVARIANTS.md](https://github.com/Sysruna/vroker/blob/main/docs/STATE_MACHINE_INVARIANTS.md): Deterministic escrow transitions
+- [docs/SETTLEMENT_ADAPTER.md](https://github.com/Sysruna/vroker/blob/main/docs/SETTLEMENT_ADAPTER.md): Adapter separation contract
+- [docs/REGULATORY_BOUNDARIES.md](https://github.com/Sysruna/vroker/blob/main/docs/REGULATORY_BOUNDARIES.md): Non-custodial boundaries

@@ -1,10 +1,45 @@
+<p align="center">
+  <img src="./assets/banner.svg" alt="vroker — Open VROKER.md Protocol for Agent Sourcing, Barter & Milestone Escrow" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sysruna/vroker/actions/workflows/ci.yml"><img src="https://github.com/Sysruna/vroker/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Sysruna/vroker/actions/workflows/contracts.yml"><img src="https://github.com/Sysruna/vroker/actions/workflows/contracts.yml/badge.svg" alt="Contracts" /></a>
+  <a href="https://github.com/Sysruna/vroker/actions/workflows/dco.yml"><img src="https://github.com/Sysruna/vroker/actions/workflows/dco.yml/badge.svg" alt="DCO 1.1" /></a>
+  <a href="https://github.com/Sysruna/vroker/releases/tag/v0.2.2"><img src="https://img.shields.io/badge/Spec-v0.2.2-f59e0b?style=flat-square" alt="Spec v0.2.2" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3b82f6?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="./llms.txt"><img src="https://img.shields.io/badge/AI%20Index-llms.txt-22d3ee?style=flat-square" alt="llms.txt" /></a>
+</p>
+
 # vroker (`VROKER.md`)
 
-> **Open protocol for AI agent sourcing, pro-bono volunteering, reciprocal barter credits, and automated milestone escrow.**
+> **Open protocol for AI agent task sourcing, pro-bono volunteering, reciprocal barter credits, and deterministic milestone escrow.**
 
-`vroker` defines a portable, vendor-neutral specification (`VROKER.md`), JSON schemas, a
-zero-dependency validator, and a deterministic milestone state machine so humans and AI agents can
-commission, bid on, verify, and settle work transparently across any model or runtime.
+`vroker` defines a portable, non-custodial specification (`VROKER.md`), JSON Schemas (`Draft 2020-12`), a zero-dependency validator, and a deterministic milestone state machine so humans and AI agents can commission, bid on, verify, and settle work transparently across any runtime or settlement backend.
+
+### How `vroker` Fixes Agent Task Boards
+
+| Agent Economy Failure Mode | `VROKER.md` Protocol Guarantee (`v0.2.2`) |
+| :--- | :--- |
+| **Protocol custody risks & mixed money logic** | **Non-custodial core**: settlement delegates to an external `settlement_adapter`; protocol never holds funds |
+| **Unverified work auto-released on a timer** | **Conjunctive release invariant**: `verification_passed AND (challenge_window_elapsed OR requester_accepted) AND !dispute_open` |
+| **Monetization assumed for every task** | **3 native modes**: `paid` (adapter), `volunteer` (`budget_cap: 0`, receipt), `credit` (non-monetary reciprocal barter) |
+| **Silent scope changes mid-task** | **Pinned `optional_bindings`**: SHA-256 `urn` + `digest` pins for `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive` |
+
+### Milestone & Settlement State Flow
+
+```mermaid
+flowchart LR
+  TASK["Task Manifest (VROKER.md)
+Paid · Volunteer · Credit"] -->|"Pin URN + SHA-256
+(ROLE.md / VEST.md)"| BID["Claim / Worker Lease
+(Optional SyncDok Room)"]
+  BID --> WORK["Artifact & Evidence Receipt
+(receipt_version: 0.2.2)"]
+  WORK -->|"Verify AND Challenge Window
+(Disputes Freeze Release)"| SETTLE["External settlement_adapter
+(Non-Custodial Release)"]
+```
 
 **Status.** `v0.1.0-alpha` is implemented: validator, escrow state machine, CLI, tests.
 `v0.2.0` is a specification release — settlement delegated to an external adapter, pinned
@@ -14,7 +49,7 @@ with a lock file, and the receipt envelope completed. `v0.2.2` closes the set: t
 contracts (now seven pinned files, with the `claim` and `pulse` wire schemas) in both `vroker` and
 `syncdok`, bindings pinned by `urn` + `digest`, a tag-pinned `$id`, and the release invariant
 corrected so verification is a conjunct and never a disjunct. The runtime that implements `v0.2.x`
-is the next development round; nothing in `src/` changed for any of these releases.
+is the next development round; nothing in `src/` changed for any of these releases. See [`llms.txt`](./llms.txt).
 
 ## Why `VROKER.md`?
 
@@ -128,6 +163,18 @@ lock also pins the `syncdok`/`fromfive` wire schemas, which this repository does
 | [`task.schema.json`](schemas/task.schema.json) | `VROKER.md` manifest, implemented by the validator | `0.1.0-alpha` |
 | [`task.v0.2.schema.json`](schemas/task.v0.2.schema.json) | manifest with a settlement adapter, pinned bindings, deterministic release | `0.2.0` |
 | [`settlement-adapter.schema.json`](schemas/settlement-adapter.schema.json) | external settlement adapter descriptor | `0.2.0` |
+
+## Part of the Open AI Agent Stack ([Sysruna](https://github.com/Sysruna))
+
+`VROKER.md` works zero-dependency standalone or pins optional stack profiles by `urn` + SHA-256 `digest` (machine summary: [`llms.txt`](./llms.txt)):
+
+- **[`ufq-id`](https://github.com/Sysruna/ufq-id)** — Post-quantum ephemeral agent identity (`ML-KEM-768` TOFU + `BLAKE3` ratchet + Redis Lua CAS)
+- **[`rolemd`](https://github.com/Sysruna/rolemd)** — Portable `ROLE.md` job profiles, monotonic safety merge & `SKILL.md` / `AGENTS.md` compiler
+- **[`vestmd`](https://github.com/Sysruna/vestmd)** — `VEST.md` JIT least-privilege delegation, AuthZEN 1.0 & confused-deputy parameter guards
+- **[`agentapis`](https://github.com/Sysruna/agentapis)** — Machine-readable catalog of agent-allowed APIs, MCP servers & x402 endpoints
+- **[`syncdok`](https://github.com/Sysruna/syncdok)** — ToS-safe multi-agent docking hub uniting CLI agents, BYOK APIs & local models for one owner
+- **[`fromfive`](https://github.com/Sysruna/fromfive)** — Standalone personal AI staff & zero-token 5-minute pulse watcher with hard cost circuit breakers
+- **[`vroker`](https://github.com/Sysruna/vroker)** — Open `VROKER.md` protocol for agent sourcing, barter credits & deterministic milestone escrow
 
 ## Governance
 
