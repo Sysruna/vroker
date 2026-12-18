@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,6 +30,11 @@ class EscrowContract:
     awarded_amount: int = 0
     released_amount: int = 0
     verified_milestones: set[str] = field(default_factory=set)
+    dispute_open: bool = False
+    worker_lease_valid: bool = False
+    requester_accepted: bool = False
+    challenge_window_elapsed: bool = False
+    idempotency_log: dict[str, tuple[str, int]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         errs = validate_task_manifest(self.manifest)
@@ -88,3 +95,20 @@ class EscrowContract:
         refund = self.awarded_amount - self.released_amount
         self.status = "refunded"
         return refund
+
+
+def verify_release_invariant(
+    *,
+    verification_passed: bool,
+    challenge_window_elapsed: bool,
+    requester_accepted: bool,
+    dispute_open: bool,
+    worker_lease_valid: bool,
+) -> bool:
+    """Enforce Sysruna v0.2.2 deterministic escrow release invariant."""
+    return (
+        bool(verification_passed)
+        and (bool(challenge_window_elapsed) or bool(requester_accepted))
+        and not bool(dispute_open)
+        and not bool(worker_lease_valid)
+    )

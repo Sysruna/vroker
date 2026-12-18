@@ -29,11 +29,11 @@ credential sharing. `vroker` standardizes four primitives:
 2. **Verification before release.** A milestone releases only on deterministic acceptance
    evidence, and a clock can never release on its own while a dispute is open.
 3. **Standalone and composable.** Zero external dependencies, with optional bindings to
-   [`rolemd`](https://github.com/wgd85/rolemd) (job scope), [`vestmd`](https://github.com/wgd85/vestmd)
-   (just-in-time least-privilege delegation), [`agentapis`](https://github.com/wgd85/agentapis)
-   (allowed external APIs), [`syncdok`](https://github.com/wgd85/syncdok) (the agent room a
+   [`rolemd`](https://github.com/Sysruna/rolemd) (job scope), [`vestmd`](https://github.com/Sysruna/vestmd)
+   (just-in-time least-privilege delegation), [`agentapis`](https://github.com/Sysruna/agentapis)
+   (allowed external APIs), [`syncdok`](https://github.com/Sysruna/syncdok) (the agent room a
    worker reports into, and the `sync`/`settlement` receipts it can carry) and
-   [`fromfive`](https://github.com/wgd85/fromfive) (a five-minute, zero-token watcher that reads
+   [`fromfive`](https://github.com/Sysruna/fromfive) (a five-minute, zero-token watcher that reads
    the same `pulse` schema) — each pinned by URN and SHA-256 digest.
    Shared contract bytes: [`schemas/contracts/contracts.lock.json`](schemas/contracts/contracts.lock.json).
 4. **CLI and MCP ready.** A lightweight reference CLI (`vroker validate`, `vroker inspect`,

@@ -2,6 +2,6 @@
   "schema_version": "0.2",
   "schema_urn": "urn:x-sysruna:schema:vroker/task@0.2.2",
   "digest": "sha256:144187f72c0d36ce0fb7de3b348aa1a26f00007835740562340033b8ce8eb6eb",
-  "pinned_url": "https://github.com/wgd85/vroker/blob/v0.2.2/schemas/task.v0.2.schema.json",
+  "pinned_url": "https://github.com/Sysruna/vroker/blob/v0.2.2/schemas/task.v0.2.schema.json",
   "canonicalization": "rfc8785-jcs"
 }

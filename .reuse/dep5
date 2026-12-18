@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: vroker
-Upstream-Contact: https://github.com/wgd85/vroker/issues
-Source: https://github.com/wgd85/vroker
+Upstream-Contact: https://github.com/Sysruna/vroker/issues
+Source: https://github.com/Sysruna/vroker
 
 Files: *
 Copyright: 2026 Sysruna

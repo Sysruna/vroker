@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/wgd85/vroker/schemas/webhook-event.schema.json",
+  "$id": "https://github.com/Sysruna/vroker/schemas/webhook-event.schema.json",
   "title": "VROKER Lightweight Signed Webhook Event",
   "description": "Metadata-only outbound trigger payload signed via HMAC-SHA256 over `${timestamp}.${rawBody}` (no secrets or full bodies).",
   "type": "object",
