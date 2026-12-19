@@ -106,3 +106,6 @@ on. Detail: `docs/AI_DISCLOSURE.md` (EU AI Act Article 50).
 - Receipts: one minimal metadata-only envelope for verification, decision and settlement events.
 
 Full text: `docs/SHARED_CONTRACTS.md`; the five shared contracts in `schemas/contracts/` (pinned by `schemas/contracts/contracts.lock.json`), the `VROKER.md` manifest schemas in `schemas/`.
+
+## Write-API Contract Guarantees
+See [`docs/WRITE_API_CONTRACT.md`](docs/WRITE_API_CONTRACT.md) for strict unknown-key rejection (`400`), `ack` applied-ID echo, and `addSection` parent title preservation rules.
