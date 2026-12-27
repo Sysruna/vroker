@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vroker"
-version = "0.1.0a1"
+version = "0.2.2"
 description = "Open protocol for AI agent sourcing, volunteering, barter credits, and milestone escrow."
 readme = "README.md"
 license = {text = "Apache-2.0"}
