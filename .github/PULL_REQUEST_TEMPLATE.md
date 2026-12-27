@@ -10,3 +10,8 @@
 - [ ] Schema change: `$id` still equal to the raw URL, `schema_version` bumped, `schemas/examples/` updated
 - [ ] Protocol change: `SPEC.md` updated and the invariants in `docs/STATE_MACHINE_INVARIANTS.md` still hold
 - [ ] Outbound message change: AI disclosure still on by default (`docs/AI_DISCLOSURE.md`)
+
+## AI Disclosure & Human Verification Attestation
+
+- [ ] AI tools were used to draft this PR (leave unchecked if fully human-written)
+- [ ] **Human Verification Attestation**: I checked every factual claim in this PR against its primary source on the date recorded in the PR, and a human has verified the result.
