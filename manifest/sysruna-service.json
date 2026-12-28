@@ -1,0 +1,19 @@
+{
+  "name": "vroker",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/vroker@0.2.2",
+  "version": "0.2.2",
+  "contracts_version": "0.2.2",
+  "status": "public",
+  "layer": "orchestration",
+  "repository": "https://github.com/Sysruna/vroker",
+  "homepage": "https://www.sysruna.com/oss/vroker",
+  "license": "Apache-2.0",
+  "summary": "Non-custodial VROKER.md protocol for paid, volunteer, and credit milestone escrow with deterministic evidence release.",
+  "interfaces": [
+    "spec",
+    "cli"
+  ],
+  "authModes": [
+    "none"
+  ]
+}
